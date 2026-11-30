@@ -1,0 +1,330 @@
+  <!DOCTYPE html>
+  <html lang="ar" dir="rtl">
+  <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="منيو كبدة مصر في الإسماعيلية - الساندوتشات والكريب والمكرونة والفرنساوي">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <meta name="theme-color" content="#a8161f">
+  <title>منيو كبدة مصر</title>
+  <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+  <div class="page-loader" id="page-loader" role="status" aria-live="polite">
+    <div class="loader-brand">منيو كبدة مصر</div>
+    <span class="loader-spinner" aria-hidden="true"></span>
+    <p>بنجهّز صور المنيو...</p>
+  </div>
+  <header class="hero">
+    <h1>منيو كبدة مصر</h1>
+    <p>الإسماعيلية · دليفيري لحد باب البيت</p>
+    <div class="promo" id="promo" hidden></div>
+  </header>
+
+  <div class="bar">
+    <label class="search">
+      <input id="q" type="search" placeholder="ابحث عن صنف... مثلاً: كبدة، كريب، مكرونة" autocomplete="off">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    </label>
+    <nav class="cats" id="cats" aria-label="التصنيفات"></nav>
+  </div>
+
+  <main id="menu"></main>
+  <div class="empty" id="empty"><b>لا توجد نتائج</b>جرّب كلمة أخرى أو اختر "الكل"</div>
+
+  <footer>
+    <span class="note">ليس لدينا فروع أخرى نهائياً</span>
+    <div>العنوان: الإسماعيلية، ش العشريني، أمام مجمع المحاكم</div>
+    <div>دليفيري</div>
+    <div class="tel"><a href="tel:01151296658">01151296658</a><a href="tel:01021830179">01021830179</a></div>
+    <div>للشكاوى والمقترحات</div>
+    <a href="tel:01282658180">01282658180</a>
+  </footer>
+
+  <script>
+  /* كل صنف: [اسم ملف الصورة, إيموجي بديل, الاسم, السعر]
+    السعر رقم واحد، أو مصفوفة [[الوصف, السعر], ...]
+    الصورة المحلية بتكون داخل images بصيغة WebP */
+  const SZ = (f,b,r) => [["فينو",f],["بلدي",b],["فرنساوي",r]];
+  let MENU = [
+  {cat:"الساندوتشات", items:[
+    ["kebda","🥖","كبدة",SZ(12,15,20)],
+    ["sogok","🌭","سجق",SZ(12,15,20)],
+    ["fr-kofta-khalta","🍢","كفتة",SZ(12,15,20)],
+    ["sogok-mdakhan","🌭","سجق مدخن",SZ(12,15,20)],
+    ["mix","🥙","مشكل",[["بلدي",20],["فرنساوي",20]]],
+    ["hawawshi","🥟","حواوشي",[["بلدي",20],["فرنساوي",20]]],
+    ["hawawshi-mozzarella","🧀","حواوشي موزاريلا",25]]},
+  {cat:"الفرنساوي",items:[
+    ["fr-kofta-khalta","🍢","كفتة خلطة",20],
+    ["fr-kofta-egg","🍳","كفتة بيض",25],
+    ["fr-potato","🍟","بطاطس سادة",20],
+    ["fr-potato-mozzarella","🧀","بطاطس موزاريلا",25],
+    ["fr-potato-pack","🍟","باكت بطاطس",20],
+    ["fr-sausage-khalta","🌭","سوسيس خلطة",20],
+    ["fr-pane-khalta","🍗","بانية خلطة",20],
+    ["fr-sausage-egg","🍳","سوسيس بيض",25]]},
+  {cat:"ركن الكيزر",items:[
+    ["burger-plain","🍔","برجر جامبو سادة",25],
+    ["burger-cheese","🧀","برجر جامبو جبنة",30],
+    ["burger-egg","🍳","برجر جامبو بيض",30],
+    ["burger-egg","🍔","برجر جامبو ميكس",35],
+    ["wham","🥪","ساندوتش وهم (كفتة أو بانية)",30]]},
+  {cat:"ركن السندوتشات",items:[
+    ["shawarma-sandwich","🌯","سندوتش شاورما",50],
+    ["strips-sandwich","🍗","سندوتش استربس",50],
+    ["fahita-sandwich","🌮","سندوتش فاهيتا",50]]},
+  {cat:"ركن المكرونات",items:[
+    ["pasta-plain","🍝","مكرونة صلصة سادة",25],
+    ["pasta-kebda","🍝","مكرونة كبدة",35],
+    ["pasta-sogok","🍝","مكرونة سجق",35],
+    ["pasta-kofta","🍝","مكرونة كفتة",35],
+    ["pasta-pane","🍝","مكرونة بانية",35],
+    ["pasta-shawarma","🍝","مكرونة شاورما",50],
+    ["pasta-fahita","🍝","مكرونة فاهيتا",50],
+    ["pasta-kofta","🍝","مكرونة مشكل كبدة مصر",50]]},
+  {cat:"ركن الكريب",items:[
+    ["crepe-pane","🌯","كريب بانية",65],
+    ["crepe-strips","🌯","كريب استربس",70],
+    ["crepe-shawarma","🌯","كريب شاورما",80],
+    ["crepe-fahita","🌯","كريب فاهيتا",90],
+    ["crepe-mix-cheese","🌯","كريب بطاطس",50],
+    ["crepe-mix-chicken","🌯","كريب برجر",60],
+    ["crepe-mix-cheese","🌯","كريب ميكس جبن",55],
+    ["crepe-mix-chicken","🌯","كريب ميكس فراخ",80],
+    ["crepe-sausage","🌯","كريب سوسيس",55],
+    ["crepe-kebda","🌯","كريب كبدة",60],
+    ["crepe-pane","🌯","كريب سجق",60],
+    ["crepe-kofta","🌯","كريب كفتة",60],
+    ["crepe-kebda-masr","🌯","كريب كبدة مصر",80]]}
+  ];
+
+  const norm = s => s.toLowerCase().replace(/[\u064B-\u065F\u0640]/g,"")
+    .replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي");
+  const fmt = n => n.toLocaleString("ar-EG");
+  const $menu = document.getElementById("menu"), $cats = document.getElementById("cats"),
+        $q = document.getElementById("q"), $empty = document.getElementById("empty");
+  let active = "الكل";
+  const menuSections = [];
+  const pageLoader = document.getElementById("page-loader");
+  let firstImagesSettled = 0;
+  let loaderHidden = false;
+
+  function hidePageLoader(){
+    if (loaderHidden) return;
+    loaderHidden = true;
+    pageLoader.classList.add("is-hidden");
+    window.setTimeout(() => pageLoader.remove(), 450);
+  }
+  const loaderFallback = window.setTimeout(hidePageLoader, 1800);
+
+  function buildCats(){
+  $cats.innerHTML = ""; active = "الكل";
+  ["الكل", ...MENU.map(m => m.cat)].forEach(c => {
+    const b = document.createElement("button");
+    b.className = "cat";
+    b.type = "button";
+    b.textContent = c;
+    b.setAttribute("aria-pressed", c === active);
+    b.addEventListener("click", () => {
+      active = c;
+      [...$cats.children].forEach(x => x.setAttribute("aria-pressed", x === b));
+      if (window.matchMedia("(max-width: 699px)").matches) {
+        b.scrollIntoView({inline:"center", block:"nearest", behavior:"smooth"});
+      }
+      applyFilters();
+    });
+    $cats.appendChild(b);
+  });}
+
+  /* رسومات الأكل: بتتولد تلقائياً من اسم الصنف (slug) — نوع الأكلة + لون الحشو */
+  const C={mdakhan:"#4a2a20",kebda:"#5b2a21",sogok:"#8c3a2b",kofta:"#7d4b2e",mix:"#6b3a2a",pane:"#e0a23c",strips:"#e2aa48",shawarma:"#c98a4a",fahita:"#c4503a",burger:"#6e3b28",sausage:"#a8402f",hawawshi:"#9a5a30",wham:"#7d4b2e"};
+  const dots=(f,x0,x1,y,r)=>{let o="";for(let x=x0,i=0;x<x1;x+=r*1.6,i++)o+=`<circle cx="${x}" cy="${y+(i%2?3:-3)}" r="${r}" fill="${f}"/>`;return o};
+  function art(s){
+  const f=C[Object.keys(C).find(k=>s.includes(k))]||"#7d4b2e";
+  const egg=s.includes("egg"),moz=/mozz|cheese/.test(s);
+  const cheese=moz?`<path d="M30 82h140v5q-6 8-12 0-8 10-16 0-8 9-16 0-8 10-16 0-8 8-16 0-8 9-16 0-8 8-16 0-6 6-12 0z" fill="#f6d65a"/>`:"";
+  const shadow=`<ellipse cx="100" cy="128" rx="74" ry="8" fill="#000" opacity=".15"/>`;
+  let b;
+  if(s.startsWith("crepe")) b=`<g transform="rotate(-16 100 80)"><path d="M66 92h68l-6 44H72z" fill="#a8161f"/><rect x="64" y="40" width="72" height="62" rx="14" fill="#ecd096"/><ellipse cx="100" cy="42" rx="34" ry="11" fill="${f}"/>${dots(f,78,124,36,7)}<path d="M76 44q12-10 24 0t24 0" stroke="#fff" stroke-width="4" fill="none" opacity=".9"/>${moz?'<ellipse cx="100" cy="40" rx="20" ry="5" fill="#f6d65a"/>':''}</g>`;
+  else if(s.startsWith("pasta")) b=`<ellipse cx="100" cy="92" rx="82" ry="36" fill="#fff"/><ellipse cx="100" cy="90" rx="62" ry="26" fill="#f1f1ee"/><ellipse cx="100" cy="82" rx="46" ry="20" fill="#f0c44f"/><path d="M62 82q14-10 28 0t28 0t20-2" stroke="#d9a62e" stroke-width="3" fill="none"/><ellipse cx="100" cy="76" rx="34" ry="13" fill="#c0392b"/>${s.includes("plain")?"":dots(f,76,126,76,6)}<path d="M96 66l4-8 4 8" stroke="#3f8f3f" stroke-width="3" fill="none"/>`;
+  else if(/^burger|wham/.test(s)) b=`<rect x="34" y="100" width="132" height="18" rx="9" fill="#d9964a"/><rect x="30" y="88" width="140" height="16" rx="8" fill="${f}"/><path d="M28 84q8 6 16 0t16 0t16 0t16 0t16 0t16 0t16 0v-6H28z" fill="#5aa84a"/>${moz?'<path d="M34 78h132l-8 10-12-4-14 6-14-6-14 6-14-6-14 6-14-6z" fill="#f6d65a"/>':''}<path d="M32 76c0-28 30-36 68-36s68 8 68 36z" fill="#eab96b"/>${egg?'<ellipse cx="100" cy="50" rx="26" ry="9" fill="#fff"/><circle cx="100" cy="49" r="6" fill="#f2a900"/>':''}`;
+  else if(s.includes("potato")) b=`<g>${[0,1,2,3,4,5,6].map(i=>`<rect x="${64+i*12}" y="${30+(i%3)*6}" width="9" height="62" rx="3" fill="#f1c24a" transform="rotate(${(i-3)*7} ${68+i*12} 92)"/>`).join("")}</g>${moz?'<path d="M66 60q34-12 70 0v8q-10 8-18 0-10 10-18 0-10 8-18 0-8 6-16 0z" fill="#f6d65a"/>':''}<path d="M56 86h88l-8 40H64z" fill="#a8161f"/><rect x="82" y="100" width="36" height="10" rx="5" fill="#fff"/>`;
+  else if(s.includes("hawawshi")) b=`<g transform="rotate(-8 100 80)"><rect x="34" y="52" width="132" height="68" rx="14" fill="#c98a3f"/><rect x="42" y="58" width="116" height="56" rx="10" fill="#e4aa55"/><path d="M60 60l22 28 22-28zM104 60l22 28 22-28z" fill="${f}"/>${moz?'<path d="M60 88l22 12 22-12zM104 88l22 12 22-12z" fill="#f6d65a"/>':''}<path d="M52 64l10 44M92 64l10 44M132 64l10 44" stroke="#b97a30" stroke-width="3" opacity=".5"/></g>`;
+  else b=`<rect x="20" y="96" width="160" height="22" rx="11" fill="#d9964a"/><rect x="24" y="80" width="152" height="20" rx="9" fill="${f}"/>${dots(f,34,170,90,6)}<path d="M24 84q9 7 18 0t18 0t18 0t18 0t18 0t18 0t18 0t18 0v-5H24z" fill="#5aa84a"/>${cheese}<path d="M20 82c0-32 32-40 80-40s80 8 80 40z" fill="#eab96b"/><path d="M60 54l5 3M90 48l4 4M120 52l5 2M146 58l4 3M74 64l5 2M110 62l4 3" stroke="#fff6dc" stroke-width="3" stroke-linecap="round"/>${egg?'<ellipse cx="100" cy="46" rx="28" ry="8" fill="#fff"/><circle cx="100" cy="45" r="6" fill="#f2a900"/>':''}`;
+  return `<svg viewBox="0 0 200 150" role="img" aria-hidden="true">${shadow}${b}</svg>`;
+  }
+
+  function prices(p){
+    if (typeof p === "number") return `<div class="p solo"><b>${fmt(p)}</b>جنيه</div>`;
+    return p.map(([l,v]) => `<div class="p">${l}<b>${fmt(v)}</b></div>`).join("");
+  }
+
+  // External image choices are intentionally limited; remote photos are served responsively.
+  // All remaining catalog images are local, resized WebP files.
+  const IMAGE_SOURCES = {
+    "fr-potato-pack": "https://images.pexels.com/photos/7731979/pexels-photo-7731979.jpeg?auto=compress&cs=tinysrgb&w=900&fm=webp",
+    "fr-potato-mozzarella": "https://p3.hippopx.com/preview/778/111/cheesy-french-fries-crispy-french-fries-melted-cheese-small-metal-container-dips-vertical-shot-food-photography-appetizer-snack-cheese-fries.jpg",
+    "hawawshi": "https://nutriscan.app/calories-nutrition/images/hawawshi-b4bc1.webp",
+    "kebda": "https://s3-eu-west-1.amazonaws.com/elmenusv5-stg/Normal/47b66e70-5b97-49d7-9a83-03ba4e78f936.jpg",
+    "crepe-shawarma": "https://images.deliveryhero.io/image/talabat/MenuItems/City_Crepe_Shish_Tawook_C638704578391620750.jpg",
+    "pasta-pane": "https://tb-static.uber.com/prod/image-proc/processed_images/3e06b63c635469b65f6e69a51a1f0917/eb0eb9285d073b96dd1247f382d3f2f2.jpeg",
+    "pasta-kebda": "https://images.deliveryhero.io/image/talabat/MenuItems/Spicy_Pasta_Liver__Beef__638946813487987911.jpg",
+    "pasta-fahita": "https://images.pexels.com/photos/33143866/pexels-photo-33143866.jpeg?auto=compress&cs=tinysrgb&w=900&fm=webp",
+    "pasta-shawarma": "https://images.pexels.com/photos/14930653/pexels-photo-14930653.jpeg?auto=compress&cs=tinysrgb&w=900&fm=webp"
+  };
+
+  const escapeAttr = value => String(value).replace(/[&"<>]/g, ch => ({"&":"&amp;", "\"":"&quot;", "<":"&lt;", ">":"&gt;"}[ch]));
+  const isURL = s => /^https?:/.test(s);
+  const imageURL = slug => isURL(slug) ? slug : IMAGE_SOURCES[slug] || `images/${slug}.webp`;
+
+  function settleFirstImage(img){
+    if (img.dataset.firstImage !== "1" || img.dataset.counted === "1") return;
+    img.dataset.counted = "1";
+    firstImagesSettled += 1;
+    if (firstImagesSettled >= 2) {
+      window.clearTimeout(loaderFallback);
+      hidePageLoader();
+    }
+  }
+
+  function setupImage(img){
+    img.addEventListener("load", () => {
+      img.classList.add("loaded");
+      img.closest(".ph")?.classList.add("image-ready");
+      settleFirstImage(img);
+    }, {once:false});
+    img.addEventListener("error", () => {
+      const fallback = img.dataset.fallback;
+      if (fallback && !img.dataset.fallbackUsed && img.src !== new URL(fallback, window.location.href).href) {
+        img.dataset.fallbackUsed = "1";
+        img.src = fallback;
+        return;
+      }
+      img.remove();
+      img.closest(".ph")?.classList.add("image-failed");
+      settleFirstImage(img);
+    });
+  }
+
+  function loadNearViewport(img){
+    const source = img.dataset.src;
+    if (!source) return;
+    img.src = source;
+    img.removeAttribute("data-src");
+  }
+
+  const imageObserver = "IntersectionObserver" in window
+    ? new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          loadNearViewport(entry.target);
+          observer.unobserve(entry.target);
+        });
+      }, {rootMargin:"320px 0px"})
+    : null;
+
+  function buildMenu(){
+    $menu.innerHTML = ""; menuSections.length = 0;
+    MENU.forEach((sec, sectionIndex) => {
+      const section = document.createElement("section");
+      section.className = "section";
+      section.dataset.category = sec.cat;
+      const heading = document.createElement("h2");
+      heading.textContent = sec.cat;
+      const grid = document.createElement("div");
+      grid.className = "grid";
+      const cardRecords = [];
+
+      sec.items.forEach(([slug, emoji, name, price], itemIndex) => {
+        const card = document.createElement("article");
+        card.className = "item";
+        card.innerHTML = `
+          <div class="ph">
+            <div class="image-skeleton" aria-hidden="true"></div>
+            <div class="svg-art">${art(isURL(slug) ? "x" : slug)}</div>
+            <img alt="${escapeAttr(name)}" width="900" height="675" decoding="async"
+              loading="${sectionIndex === 0 && itemIndex < 3 ? "eager" : "lazy"}"
+              fetchpriority="${sectionIndex === 0 && itemIndex < 2 ? "high" : "low"}"
+              ${IMAGE_SOURCES[slug] ? `data-fallback="images/${slug}.webp"` : ""}>
+          </div>
+          <div class="info"><h3>${escapeAttr(name)}</h3><div class="prices">${prices(price)}</div></div>`;
+        const img = card.querySelector("img");
+        setupImage(img);
+        const source = imageURL(slug);
+        const isPriority = sectionIndex === 0 && itemIndex < 3;
+        if (isPriority) img.dataset.firstImage = "1";
+        if (isPriority || !imageObserver) {
+          img.src = source;
+        } else {
+          img.dataset.src = source;
+          imageObserver.observe(img);
+        }
+        cardRecords.push({element:card, searchText:norm(name + " " + sec.cat)});
+        grid.appendChild(card);
+      });
+
+      section.append(heading, grid);
+      $menu.appendChild(section);
+      menuSections.push({element:section, category:sec.cat, cards:cardRecords});
+    });
+  }
+
+  function applyFilters(){
+    const term = norm($q.value.trim());
+    let found = 0;
+    menuSections.forEach(section => {
+      const categoryMatches = active === "الكل" || active === section.category;
+      let visibleInSection = 0;
+      section.cards.forEach(card => {
+        const visible = categoryMatches && (!term || card.searchText.includes(term));
+        card.element.hidden = !visible;
+        if (visible) visibleInSection += 1;
+      });
+      section.element.hidden = visibleInSection === 0;
+      found += visibleInSection;
+    });
+    $empty.style.display = found ? "none" : "block";
+  }
+
+  buildCats();
+  buildMenu();
+  $q.addEventListener("input", applyFilters);
+  applyFilters();
+
+  /* ===== الاتصال بجوجل شيت عبر Apps Script ===== */
+  const API_URL = "PUT_WEB_APP_URL_HERE";   // رابط Web app بعد النشر
+  const promo = document.getElementById("promo");
+  function showPromo(v){
+    promo.hidden = !v || !v.t || v.t === "none"; promo.innerHTML = "";
+    if (promo.hidden) return;
+    if (v.t === "youtube") {
+      promo.innerHTML = `<iframe src="https://www.youtube.com/embed/${v.s}?autoplay=1&mute=1&loop=1&playlist=${v.s}&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+      return;
+    }
+    const vid = document.createElement("video");
+    vid.muted = vid.loop = vid.playsInline = vid.controls = vid.autoplay = true; vid.preload = "metadata";
+    vid.src = v.t === "file" ? `https://drive.usercontent.google.com/download?id=${v.s}&export=download` : v.s;
+    if (v.t === "file") vid.onerror = () => { promo.innerHTML = `<iframe src="https://drive.google.com/file/d/${v.s}/preview" allow="autoplay" allowfullscreen></iframe>`; };
+    promo.appendChild(vid);
+  }
+  function applyData(d, rebuild){
+    if (d.menu && d.menu.length) MENU = d.menu;
+    showPromo(d.video);
+    if (rebuild) { buildCats(); buildMenu(); applyFilters(); }
+  }
+  if (API_URL.startsWith("http")) {
+    let cached = ""; try { cached = localStorage.getItem("menu-cache") || ""; } catch(e){}
+    if (cached) { try { applyData(JSON.parse(cached), true); } catch(e){} }
+    fetch(API_URL + "?action=menu").then(r => r.json()).then(d => {
+      const s = JSON.stringify(d);
+      if (s === cached) return;
+      try { localStorage.setItem("menu-cache", s); } catch(e){}
+      applyData(d, true);
+    }).catch(() => {});
+  }
+  </script>
+  </body>
+  </html>
