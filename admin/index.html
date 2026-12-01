@@ -53,6 +53,7 @@ main{max-width:900px;margin:auto;padding:14px}
 <div id="toast" hidden></div>
 <script>
 const $=i=>document.getElementById(i);let T='',D={cats:[],items:[]},cur='',edit=null,file=null,must=false,mail='';
+const IMG=location.pathname.replace(/admin\/?(index\.html)?$/,'')+'images/';
 const API_URL="https://script.google.com/macros/s/AKfycbxsDrtjgcM1mP7_e9bOkB10gkg0uEDnl0lciTV76axPBrN_6jbraqCCOKf28e8rlZeW8g/exec"; // نفس رابط Web app اللي في الموقع
 const rpc=async(f,...a)=>{
  if(!/^https:\/\/script\.google\.com\/.+\/exec/.test(API_URL))throw new Error("رابط الـ Web App مش متحط صح في ملف admin/index.html (لازم يبدأ بـ https://script.google.com وينتهي بـ /exec)");
@@ -76,7 +77,7 @@ function draw(){
  if(cur&&!D.cats.includes(cur))cur='';
  $('cats').innerHTML=`<span class="chip ${cur?'':'on'}" data-c="">الكل</span>`+D.cats.map(c=>`<span class="chip ${c===cur?'on':''}" data-c="${esc(c)}">${esc(c)}<i data-r="${esc(c)}">✎</i><i data-x="${esc(c)}">✕</i></span>`).join('');
  const L=D.items.filter(i=>!cur||i.cat===cur);$('ct').textContent=(cur||'كل الأصناف')+' ('+L.length+')';
- $('items').innerHTML=L.map(i=>`<div class="item">${/^https?:/.test(i.image)?`<img src="${esc(i.image)}" loading="lazy" alt="">`:i.image?`<img src="images/${esc(i.image)}.webp" onerror="this.outerHTML='<div class=ph></div>'" alt="">`:'<div class="ph"></div>'}<div><b>${esc(i.name)}</b><small>${esc(i.cat)} · ${i.price.map(p=>(p[0]?p[0]+' ':'')+p[1]).join(' | ')}</small></div><button class="btn g" data-e="${i.id}">تعديل</button><button class="btn d" data-d="${i.id}">حذف</button></div>`).join('')||'<p class="note">لا توجد أصناف.</p>';
+ $('items').innerHTML=L.map(i=>`<div class="item">${/^https?:/.test(i.image)?`<img src="${esc(i.image)}" loading="lazy" alt="">`:i.image?`<img src="${IMG}${esc(i.image)}.webp" onerror="this.outerHTML='<div class=ph></div>'" alt="">`:'<div class="ph"></div>'}<div><b>${esc(i.name)}</b><small>${esc(i.cat)} · ${i.price.map(p=>(p[0]?p[0]+' ':'')+p[1]).join(' | ')}</small></div><button class="btn g" data-e="${i.id}">تعديل</button><button class="btn d" data-d="${i.id}">حذف</button></div>`).join('')||'<p class="note">لا توجد أصناف.</p>';
  const v=D.video||{};$('vcur').textContent=v.t==='none'||!v.t?'لا يوجد فيديو حاليًا':'الفيديو الحالي: '+({file:'ملف مرفوع',youtube:'يوتيوب',url:'رابط مباشر'}[v.t]||'');
 }
 $('cats').onclick=async e=>{const t=e.target,x=t.dataset.x,r=t.dataset.r;
@@ -89,7 +90,7 @@ $('items').onclick=async e=>{const id=e.target.dataset.e||e.target.dataset.d;if(
 $('ai').onclick=()=>open_({id:'',name:'',cat:cur||D.cats[0]||'',price:[['','']],image:''});
 function pr(l,p){const d=document.createElement('div');d.className='pr';d.innerHTML='<input placeholder="الحجم (اختياري)" value="'+esc(l)+'"><input type="number" min="0" inputmode="decimal" placeholder="السعر" value="'+p+'"><button class="btn d" type="button">✕</button>';d.lastChild.onclick=()=>d.remove();$('prs').append(d)}
 function open_(o){edit=o;file=null;$('mt').textContent=o.id?'تعديل صنف':'صنف جديد';$('in').value=o.name;$('ic').innerHTML=D.cats.map(c=>`<option ${c===o.cat?'selected':''}>${esc(c)}</option>`).join('');$('prs').innerHTML='';o.price.forEach(p=>pr(p[0],p[1]));$('img').value='';
- const u=/^https?:/.test(o.image)?o.image:o.image?'images/'+o.image+'.webp':'';$('prev').src=u;$('prev').hidden=!u;$('md').hidden=false}
+ const u=/^https?:/.test(o.image)?o.image:o.image?IMG+o.image+'.webp':'';$('prev').src=u;$('prev').hidden=!u;$('md').hidden=false}
 $('ap').onclick=()=>pr('','');$('cx').onclick=()=>$('md').hidden=true;
 async function webp(f,max=1000,q=.82){const b=await createImageBitmap(f),k=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);
  const o=await new Promise(r=>c.toBlob(r,'image/webp',q));if(!o||o.type!=='image/webp')throw new Error('المتصفح مابيدعمش تحويل WebP، افتح اللوحة من Chrome');return o}
